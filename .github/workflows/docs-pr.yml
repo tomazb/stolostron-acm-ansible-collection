@@ -16,22 +16,20 @@ jobs:
     name: Check Plugin Docs 
     strategy:
       matrix:
-        ansible:
-          - stable-2.12
         branch:
           # will scan these branch to create prs
           - main
     runs-on: ubuntu-latest
     steps:
       - name: Set up Python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.8
+          python-version: '3.11'
 
-      - name: Install ansible-base (${{ matrix.ansible }})
-        run: pip install https://github.com/ansible/ansible/archive/${{ matrix.ansible }}.tar.gz --disable-pip-version-check
+      - name: Install ansible-core
+        run: pip install https://github.com/ansible/ansible/archive/stable-2.16.tar.gz --disable-pip-version-check
       - name: Check out repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           ref: ${{ matrix.branch }}
       - name: Set collection version
@@ -57,7 +55,7 @@ jobs:
 
       - name: Create Pull Request
         id: cpr
-        uses: peter-evans/create-pull-request@v3
+        uses: peter-evans/create-pull-request@v6
         with:
           commit-message: Update docs
           committer: GitHub <noreply@github.com>

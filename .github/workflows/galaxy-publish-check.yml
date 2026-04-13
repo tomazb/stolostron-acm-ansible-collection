@@ -15,26 +15,19 @@ env:
 jobs:
   check_publish:
     name: Check Galaxy Publish
-    strategy:
-      matrix:
-        ansible:
-          - stable-2.12
     runs-on: ubuntu-latest
     steps:
-      - name: Hello World
-        run: |
-          echo 'HELLO WORLD'
       - name: Check out repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - name: Set up Python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.8
+          python-version: '3.11'
       - name: Set collection version
         run: |
           echo "COLLECTION_VERSION=$(cat ./galaxy.yml | grep 'version: ' | cut -d ' ' -f 2)" >> $GITHUB_ENV
-      - name: Install ansible-base (${{ matrix.ansible }})
-        run: pip install https://github.com/ansible/ansible/archive/${{ matrix.ansible }}.tar.gz --disable-pip-version-check
+      - name: Install ansible-core
+        run: pip install https://github.com/ansible/ansible/archive/stable-2.16.tar.gz --disable-pip-version-check
       - name: Install galaxy-importer
         run: pip install galaxy-importer --disable-pip-version-check
       - name: Build collection artifact file
