@@ -1,0 +1,19 @@
+minor_changes:
+  - Bump minimum ansible-core to >=2.15 and Python to >=3.9.
+  - Bump collection version to 0.1.0.
+  - Remove unused ``amazon.aws`` dependency from ``galaxy.yml``.
+  - Update all GitHub Actions to current versions (checkout@v4, setup-python@v5, codecov@v4).
+  - Update CI matrices to test Ansible 2.15–2.17 with Python 3.9–3.12.
+  - Replace legacy sanity ignore files with minimal yamllint-only versions.
+  - Update publish and docs workflows to ansible-core stable-2.16 and Python 3.11.
+
+bugfixes:
+  - Replace unsafe ``globals()`` dispatch with explicit addon registry in ``cluster_management_addon`` and ``managedcluster_addon`` modules.
+  - Add missing import enforcement for ``requests`` and ``urllib3`` in ``cluster_proxy`` module.
+  - Fix incomplete docstring in ``cluster_proxy`` module (truncated description).
+  - Fix "catched" typo to "caught" in RETURN docs across all modules.
+  - Narrow broad ``except Exception`` to ``except (OSError, yaml.YAMLError)`` in ``managed_serviceaccount_rbac``.
+  - Replace dynamic ``pkgutil`` addon discovery with static list matching DOCUMENTATION choices.
+
+known_issues:
+  - All modules declare ``supports_check_mode=True`` but have no actual check-mode logic.
