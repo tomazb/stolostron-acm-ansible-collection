@@ -74,8 +74,8 @@ msg:
     returned: always
     type: str
 exception:
-    description: exception catched during the process.
-    returned: when exception is catched
+    description: exception caught during the process.
+    returned: when an exception is caught
     type: complex
     contains: {}
 '''
@@ -114,9 +114,13 @@ def execute_module(module: AnsibleModule):
 
     state = module.params['state']
     enabled = True if state == 'present' else False
-    new_addon_name = addon_name.replace('-', '_')
-    new_addon = globals()[new_addon_name](module, hub_client,
-                                          '', addon_name, wait, timeout)
+    addon_registry = {
+        'cluster-proxy': cluster_proxy,
+        'managed-serviceaccount': managed_serviceaccount,
+        'search-collector': search_collector,
+    }
+    new_addon = addon_registry[addon_name](module, hub_client,
+                                           '', addon_name, wait, timeout)
     changed = False
     if enabled:
         changed = new_addon.enable_feature()

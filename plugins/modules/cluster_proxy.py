@@ -35,7 +35,7 @@ options:
         default: 60
         required: False
     managed_cluster:
-        description: Name of managed cluster to
+        description: Name of managed cluster to get proxy URL for.
         type: str
         required: True
 '''
@@ -59,8 +59,8 @@ cluster_url:
     type: str
     sample: "https://cluster-proxy-user.apps.example.com/cluster-name"
 exception:
-    description: exception catched during the process.
-    returned: when exception is catched
+    description: exception caught during the process.
+    returned: when an exception is caught
     type: complex
     contains: {}
 '''
@@ -166,9 +166,14 @@ def get_mce_install_namespace(hub_client):
 
 def execute_module(module: AnsibleModule):
     if 'k8s' in IMP_ERR:
-        # we will need k8s for this module
         module.fail_json(msg=missing_required_lib('kubernetes'),
                          exception=IMP_ERR['k8s']['exception'])
+    if 'requests' in IMP_ERR:
+        module.fail_json(msg=missing_required_lib('requests'),
+                         exception=IMP_ERR['requests']['exception'])
+    if 'urllib3' in IMP_ERR:
+        module.fail_json(msg=missing_required_lib('urllib3'),
+                         exception=IMP_ERR['urllib3']['exception'])
 
     managed_cluster_name = module.params['managed_cluster']
 

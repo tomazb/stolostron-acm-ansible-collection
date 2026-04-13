@@ -35,7 +35,7 @@ options:
         default: 60
         required: False
     managed_cluster:
-        description: Name of managed cluster to enabled addon.
+        description: Name of managed cluster to enable addon on.
         type: str
         required: True
     addon_name:
@@ -86,13 +86,12 @@ msg:
     returned: success
     type: str
 exception:
-    description: exception catched during the process.
-    returned: when exception is catched
+    description: exception caught during the process.
+    returned: when an exception is caught
     type: complex
     contains: {}
 '''
 
-import os
 import traceback
 
 from ansible.module_utils.basic import AnsibleModule, env_fallback, missing_required_lib
@@ -104,8 +103,6 @@ from ansible_collections.stolostron.core.plugins.module_utils.managedcluster_add
 from ansible_collections.stolostron.core.plugins.module_utils.managedcluster_addons.managed_serviceaccount import managed_serviceaccount
 from ansible_collections.stolostron.core.plugins.module_utils.managedcluster_addons.policy_controller import policy_controller
 from ansible_collections.stolostron.core.plugins.module_utils.managedcluster_addons.search_collector import search_collector
-from pkgutil import iter_modules
-from pathlib import Path
 
 IMP_ERR = {}
 try:
@@ -141,9 +138,17 @@ def execute_module(module: AnsibleModule):
             module.fail_json(
                 msg=f'failed to get managedcluster {managed_cluster_name}')
 
+    addon_registry = {
+        'application-manager': application_manager,
+        'cert-policy-controller': cert_policy_controller,
+        'cluster-proxy': cluster_proxy,
+        'iam-policy-controller': iam_policy_controller,
+        'managed-serviceaccount': managed_serviceaccount,
+        'policy-controller': policy_controller,
+        'search-collector': search_collector,
+    }
     enabled = True if state == 'present' else False
-    new_addon_name = addon_name.replace('-', '_')
-    new_addon = globals()[new_addon_name](
+    new_addon = addon_registry[addon_name](
         module, hub_client, managed_cluster_name, addon_name, wait, timeout)
     if enabled:
         new_addon.check_feature()
@@ -153,14 +158,15 @@ def execute_module(module: AnsibleModule):
 
 
 def main():
-    current_path = os.path.dirname(__file__)
-    path = current_path[:current_path.rfind('/')]
-    addons_path = f'{path}/module_utils/managedcluster_addons'
-    package_dir = Path(addons_path).resolve()
-    addon_choices = []
-    for (loader, module_name, ispkg) in iter_modules([package_dir]):
-        if module_name != 'addon_base':
-            addon_choices.append(module_name.replace('_', '-'))
+    addon_choices = [
+        'application-manager',
+        'cert-policy-controller',
+        'cluster-proxy',
+        'iam-policy-controller',
+        'managed-serviceaccount',
+        'policy-controller',
+        'search-collector',
+    ]
 
     argument_spec = dict(
         hub_kubeconfig=dict(type='str', required=True, fallback=(

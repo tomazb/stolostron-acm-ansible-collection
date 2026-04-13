@@ -70,8 +70,8 @@ msg:
     returned: success
     type: str
 exception:
-    description: exception catched during the process.
-    returned: when exception is catched
+    description: exception caught during the process.
+    returned: when an exception is caught
     type: complex
     contains: {}
 '''
@@ -155,7 +155,7 @@ def get_yaml_resource_from_files(module, filenames):
             with open(filename, 'r') as file:
                 for resource in yaml.safe_load_all(file):
                     yaml_resources.append(resource)
-        except Exception as err:
+        except (OSError, yaml.YAMLError) as err:
             module.fail_json(
                 msg=f"error: fail to read RBAC template file {filename} {err}"
             )

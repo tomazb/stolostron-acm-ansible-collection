@@ -110,8 +110,8 @@ token:
     returned: success
     type: str
 exception:
-    description: exception catched during the process.
-    returned: when exception is catched
+    description: exception caught during the process.
+    returned: when an exception is caught
     type: complex
     contains: {}
 '''
